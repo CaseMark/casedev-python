@@ -144,8 +144,8 @@ class TestV1:
                 "forms": {"foo": "bar"},
                 "tables": {"format": "csv"},
             },
-            result_bucket="my-ocr-results",
-            result_prefix="ocr/2024/",
+            result_bucket="result_bucket",
+            result_prefix="result_prefix",
         )
         assert_matches_type(V1ProcessResponse, v1, path=["response"])
 
@@ -298,8 +298,8 @@ class TestAsyncV1:
                 "forms": {"foo": "bar"},
                 "tables": {"format": "csv"},
             },
-            result_bucket="my-ocr-results",
-            result_prefix="ocr/2024/",
+            result_bucket="result_bucket",
+            result_prefix="result_prefix",
         )
         assert_matches_type(V1ProcessResponse, v1, path=["response"])
 
