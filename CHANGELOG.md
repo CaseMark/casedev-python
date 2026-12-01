@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.79.0](https://github.com/CaseMark/casedev-python/compare/v0.78.0...v0.79.0) (2026-12-01)
+
+
+### Features
+
+* **api:** api update ([0865835](https://github.com/CaseMark/casedev-python/commit/08658352a7bcc18c07672842c6dd36944433bb00))
+
 ## [0.78.0](https://github.com/CaseMark/casedev-python/compare/v0.77.0...v0.78.0) (2026-11-21)
 
 
