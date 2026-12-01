@@ -28,10 +28,18 @@ class V1ProcessParams(TypedDict, total=False):
     """Additional processing options"""
 
     result_bucket: str
-    """S3 bucket to store results"""
+    """No longer supported.
+
+    Results are stored by Case.dev and fetched with the download endpoints; requests
+    that set this field are rejected with 400.
+    """
 
     result_prefix: str
-    """S3 key prefix for results"""
+    """No longer supported.
+
+    Results are stored by Case.dev and fetched with the download endpoints; requests
+    that set this field are rejected with 400.
+    """
 
 
 class FeaturesTables(  # type: ignore[call-arg]

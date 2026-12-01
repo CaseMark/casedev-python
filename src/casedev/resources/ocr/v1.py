@@ -168,9 +168,11 @@ class V1Resource(SyncAPIResource):
 
           features: Additional processing options
 
-          result_bucket: S3 bucket to store results
+          result_bucket: No longer supported. Results are stored by Case.dev and fetched with the
+              download endpoints; requests that set this field are rejected with 400.
 
-          result_prefix: S3 key prefix for results
+          result_prefix: No longer supported. Results are stored by Case.dev and fetched with the
+              download endpoints; requests that set this field are rejected with 400.
 
           extra_headers: Send extra headers
 
@@ -337,9 +339,11 @@ class AsyncV1Resource(AsyncAPIResource):
 
           features: Additional processing options
 
-          result_bucket: S3 bucket to store results
+          result_bucket: No longer supported. Results are stored by Case.dev and fetched with the
+              download endpoints; requests that set this field are rejected with 400.
 
-          result_prefix: S3 key prefix for results
+          result_prefix: No longer supported. Results are stored by Case.dev and fetched with the
+              download endpoints; requests that set this field are rejected with 400.
 
           extra_headers: Send extra headers
 
