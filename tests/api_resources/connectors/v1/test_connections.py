@@ -316,6 +316,7 @@ class TestConnections:
     def test_method_create_microsoft_admin_approval_with_all_params(self, client: Casedev) -> None:
         connection = client.connectors.v1.connections.create_microsoft_admin_approval(
             id="id",
+            tenant="tenant",
             x_case_connector_subject="x-case-connector-subject",
         )
         assert_matches_type(ConnectionCreateMicrosoftAdminApprovalResponse, connection, path=["response"])
@@ -843,6 +844,7 @@ class TestAsyncConnections:
     async def test_method_create_microsoft_admin_approval_with_all_params(self, async_client: AsyncCasedev) -> None:
         connection = await async_client.connectors.v1.connections.create_microsoft_admin_approval(
             id="id",
+            tenant="tenant",
             x_case_connector_subject="x-case-connector-subject",
         )
         assert_matches_type(ConnectionCreateMicrosoftAdminApprovalResponse, connection, path=["response"])
