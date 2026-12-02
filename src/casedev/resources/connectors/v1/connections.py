@@ -437,9 +437,9 @@ class ConnectionsResource(SyncAPIResource):
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> ConnectionCreateMicrosoftAdminApprovalResponse:
         """
-        Create a seven-day, replaceable IT approval link for a pending Microsoft
-        connection. Approval does not connect an account. Only delegated document read
-        scopes are requested.
+        Create a seven-day, replaceable IT approval link for a pending Microsoft or
+        Outlook connection. Approval does not connect an account. Only the connector's
+        delegated read scopes are requested.
 
         Args:
           extra_headers: Send extra headers
@@ -1106,9 +1106,9 @@ class AsyncConnectionsResource(AsyncAPIResource):
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> ConnectionCreateMicrosoftAdminApprovalResponse:
         """
-        Create a seven-day, replaceable IT approval link for a pending Microsoft
-        connection. Approval does not connect an account. Only delegated document read
-        scopes are requested.
+        Create a seven-day, replaceable IT approval link for a pending Microsoft or
+        Outlook connection. Approval does not connect an account. Only the connector's
+        delegated read scopes are requested.
 
         Args:
           extra_headers: Send extra headers
