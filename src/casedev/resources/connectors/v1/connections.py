@@ -27,6 +27,7 @@ from ....types.connectors.v1 import (
     connection_resolve_link_params,
     connection_create_folder_params,
     connection_list_contents_params,
+    connection_create_microsoft_admin_approval_params,
 )
 from ....types.connectors.v1.connection_list_response import ConnectionListResponse
 from ....types.connectors.v1.connection_browse_response import ConnectionBrowseResponse
@@ -428,6 +429,7 @@ class ConnectionsResource(SyncAPIResource):
         self,
         id: str,
         *,
+        tenant: str | Omit = omit,
         x_case_connector_subject: str | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
@@ -439,9 +441,14 @@ class ConnectionsResource(SyncAPIResource):
         """
         Create a seven-day, replaceable IT approval link for a pending Microsoft or
         Outlook connection. Approval does not connect an account. Only the connector's
-        delegated read scopes are requested.
+        delegated read scopes are requested. Pass the member's Microsoft organization as
+        `tenant` so only that organization's administrators can approve; without it, an
+        administrator of any organization can approve for their own.
 
         Args:
+          tenant: Microsoft organization to approve: its verified domain (for example, the domain
+              of the member's work email) or tenant ID.
+
           extra_headers: Send extra headers
 
           extra_query: Add additional query parameters to the request
@@ -458,6 +465,10 @@ class ConnectionsResource(SyncAPIResource):
         }
         return self._post(
             path_template("/connectors/v1/connections/{id}/microsoft-admin-approval", id=id),
+            body=maybe_transform(
+                {"tenant": tenant},
+                connection_create_microsoft_admin_approval_params.ConnectionCreateMicrosoftAdminApprovalParams,
+            ),
             options=make_request_options(
                 extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
             ),
@@ -1097,6 +1108,7 @@ class AsyncConnectionsResource(AsyncAPIResource):
         self,
         id: str,
         *,
+        tenant: str | Omit = omit,
         x_case_connector_subject: str | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
@@ -1108,9 +1120,14 @@ class AsyncConnectionsResource(AsyncAPIResource):
         """
         Create a seven-day, replaceable IT approval link for a pending Microsoft or
         Outlook connection. Approval does not connect an account. Only the connector's
-        delegated read scopes are requested.
+        delegated read scopes are requested. Pass the member's Microsoft organization as
+        `tenant` so only that organization's administrators can approve; without it, an
+        administrator of any organization can approve for their own.
 
         Args:
+          tenant: Microsoft organization to approve: its verified domain (for example, the domain
+              of the member's work email) or tenant ID.
+
           extra_headers: Send extra headers
 
           extra_query: Add additional query parameters to the request
@@ -1127,6 +1144,10 @@ class AsyncConnectionsResource(AsyncAPIResource):
         }
         return await self._post(
             path_template("/connectors/v1/connections/{id}/microsoft-admin-approval", id=id),
+            body=await async_maybe_transform(
+                {"tenant": tenant},
+                connection_create_microsoft_admin_approval_params.ConnectionCreateMicrosoftAdminApprovalParams,
+            ),
             options=make_request_options(
                 extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
             ),

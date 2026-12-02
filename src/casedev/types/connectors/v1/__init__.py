@@ -25,6 +25,9 @@ from .connection_create_folder_params import ConnectionCreateFolderParams as Con
 from .connection_list_contents_params import ConnectionListContentsParams as ConnectionListContentsParams
 from .connection_resolve_link_response import ConnectionResolveLinkResponse as ConnectionResolveLinkResponse
 from .connection_list_contents_response import ConnectionListContentsResponse as ConnectionListContentsResponse
+from .connection_create_microsoft_admin_approval_params import (
+    ConnectionCreateMicrosoftAdminApprovalParams as ConnectionCreateMicrosoftAdminApprovalParams,
+)
 from .connection_create_microsoft_admin_approval_response import (
     ConnectionCreateMicrosoftAdminApprovalResponse as ConnectionCreateMicrosoftAdminApprovalResponse,
 )
