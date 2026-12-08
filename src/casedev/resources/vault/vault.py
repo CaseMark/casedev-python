@@ -165,6 +165,8 @@ class VaultResource(SyncAPIResource):
             "cohere/embed-v4.0",
             "google/gemini-embedding-2",
             "casemark/embed-v1",
+            "casemark/embed-v2",
+            "casemark/embed-v3",
             "casemark/llama-nemotron-embed-vl-1b-v2",
         ]
         | Omit = omit,
@@ -768,6 +770,8 @@ class AsyncVaultResource(AsyncAPIResource):
             "cohere/embed-v4.0",
             "google/gemini-embedding-2",
             "casemark/embed-v1",
+            "casemark/embed-v2",
+            "casemark/embed-v3",
             "casemark/llama-nemotron-embed-vl-1b-v2",
         ]
         | Omit = omit,
