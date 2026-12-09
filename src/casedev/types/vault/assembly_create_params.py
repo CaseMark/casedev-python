@@ -54,6 +54,12 @@ class AssemblyCreateParams(TypedDict, total=False):
     linearize: bool
     """Optimize volumes for web viewing"""
 
+    orientation: Literal["portrait"]
+    """
+    With pageSize "letter", put landscape pages on a portrait sheet too, turned a
+    quarter turn counter-clockwise at full size so their text reads bottom to top
+    """
+
     page_size: Annotated[Literal["letter"], PropertyInfo(alias="pageSize")]
     """
     Put every page upright on a US Letter sheet: a page whose text reads sideways or

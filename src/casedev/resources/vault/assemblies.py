@@ -58,6 +58,7 @@ class AssembliesResource(SyncAPIResource):
         client_reference: str | Omit = omit,
         compression: assembly_create_params.Compression | Omit = omit,
         linearize: bool | Omit = omit,
+        orientation: Literal["portrait"] | Omit = omit,
         page_size: Literal["letter"] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
@@ -90,6 +91,9 @@ class AssembliesResource(SyncAPIResource):
 
           linearize: Optimize volumes for web viewing
 
+          orientation: With pageSize "letter", put landscape pages on a portrait sheet too, turned a
+              quarter turn counter-clockwise at full size so their text reads bottom to top
+
           page_size: Put every page upright on a US Letter sheet: a page whose text reads sideways or
               upside down is turned so it reads left to right, then portrait pages go on a
               portrait sheet and landscape pages on a landscape sheet, other sizes scaled to
@@ -116,6 +120,7 @@ class AssembliesResource(SyncAPIResource):
                     "client_reference": client_reference,
                     "compression": compression,
                     "linearize": linearize,
+                    "orientation": orientation,
                     "page_size": page_size,
                 },
                 assembly_create_params.AssemblyCreateParams,
@@ -198,6 +203,7 @@ class AsyncAssembliesResource(AsyncAPIResource):
         client_reference: str | Omit = omit,
         compression: assembly_create_params.Compression | Omit = omit,
         linearize: bool | Omit = omit,
+        orientation: Literal["portrait"] | Omit = omit,
         page_size: Literal["letter"] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
@@ -230,6 +236,9 @@ class AsyncAssembliesResource(AsyncAPIResource):
 
           linearize: Optimize volumes for web viewing
 
+          orientation: With pageSize "letter", put landscape pages on a portrait sheet too, turned a
+              quarter turn counter-clockwise at full size so their text reads bottom to top
+
           page_size: Put every page upright on a US Letter sheet: a page whose text reads sideways or
               upside down is turned so it reads left to right, then portrait pages go on a
               portrait sheet and landscape pages on a landscape sheet, other sizes scaled to
@@ -256,6 +265,7 @@ class AsyncAssembliesResource(AsyncAPIResource):
                     "client_reference": client_reference,
                     "compression": compression,
                     "linearize": linearize,
+                    "orientation": orientation,
                     "page_size": page_size,
                 },
                 assembly_create_params.AssemblyCreateParams,

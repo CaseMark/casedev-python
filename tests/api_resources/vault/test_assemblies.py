@@ -107,6 +107,7 @@ class TestAssemblies:
                 "quality": "high",
             },
             linearize=True,
+            orientation="portrait",
             page_size="letter",
         )
         assert_matches_type(AssemblyCreateResponse, assembly, path=["response"])
@@ -328,6 +329,7 @@ class TestAsyncAssemblies:
                 "quality": "high",
             },
             linearize=True,
+            orientation="portrait",
             page_size="letter",
         )
         assert_matches_type(AssemblyCreateResponse, assembly, path=["response"])
