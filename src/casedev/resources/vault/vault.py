@@ -167,6 +167,7 @@ class VaultResource(SyncAPIResource):
             "casemark/embed-v1",
             "casemark/embed-v2",
             "casemark/embed-v3",
+            "casemark/embed-v4",
             "casemark/llama-nemotron-embed-vl-1b-v2",
         ]
         | Omit = omit,
@@ -772,6 +773,7 @@ class AsyncVaultResource(AsyncAPIResource):
             "casemark/embed-v1",
             "casemark/embed-v2",
             "casemark/embed-v3",
+            "casemark/embed-v4",
             "casemark/llama-nemotron-embed-vl-1b-v2",
         ]
         | Omit = omit,
