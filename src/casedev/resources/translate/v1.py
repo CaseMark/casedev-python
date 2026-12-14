@@ -233,8 +233,9 @@ class V1Resource(SyncAPIResource):
         """Translate one TXT, DOCX, or searchable PDF document.
 
         DOCX and PDF translations
-        preserve the source document format and retain as much layout and formatting as
-        possible.
+        use Google and retain as much layout and formatting as possible. For
+        asynchronous Interpres PDF translation, use Vault object translation (POST
+        /vault/{id}/objects/{objectId}/translate).
 
         Args:
           file: TXT, DOCX, or searchable PDF document (max 20MB)
@@ -459,8 +460,9 @@ class AsyncV1Resource(AsyncAPIResource):
         """Translate one TXT, DOCX, or searchable PDF document.
 
         DOCX and PDF translations
-        preserve the source document format and retain as much layout and formatting as
-        possible.
+        use Google and retain as much layout and formatting as possible. For
+        asynchronous Interpres PDF translation, use Vault object translation (POST
+        /vault/{id}/objects/{objectId}/translate).
 
         Args:
           file: TXT, DOCX, or searchable PDF document (max 20MB)
