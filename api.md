@@ -270,11 +270,16 @@ Methods:
 - <code title="post /linc/v1/sessions">client.linc.v1.sessions.<a href="./src/casedev/resources/linc/v1/sessions.py">create</a>(\*\*<a href="src/casedev/types/linc/v1/session_create_params.py">params</a>) -> None</code>
 - <code title="delete /linc/v1/sessions/{id}">client.linc.v1.sessions.<a href="./src/casedev/resources/linc/v1/sessions.py">delete</a>(id, \*\*<a href="src/casedev/types/linc/v1/session_delete_params.py">params</a>) -> None</code>
 - <code title="post /linc/v1/sessions/{id}/cancel">client.linc.v1.sessions.<a href="./src/casedev/resources/linc/v1/sessions.py">cancel</a>(id, \*\*<a href="src/casedev/types/linc/v1/session_cancel_params.py">params</a>) -> None</code>
+- <code title="delete /linc/v1/sessions/{id}/index">client.linc.v1.sessions.<a href="./src/casedev/resources/linc/v1/sessions.py">delete_index</a>(id) -> None</code>
+- <code title="delete /linc/v1/sessions/index">client.linc.v1.sessions.<a href="./src/casedev/resources/linc/v1/sessions.py">delete_owner_index</a>(\*\*<a href="src/casedev/types/linc/v1/session_delete_owner_index_params.py">params</a>) -> None</code>
+- <code title="post /linc/v1/sessions/{id}/index">client.linc.v1.sessions.<a href="./src/casedev/resources/linc/v1/sessions.py">index</a>(id, \*\*<a href="src/casedev/types/linc/v1/session_index_params.py">params</a>) -> None</code>
 - <code title="post /linc/v1/sessions/{id}/events/ingest">client.linc.v1.sessions.<a href="./src/casedev/resources/linc/v1/sessions.py">ingest_events</a>(id, \*\*<a href="src/casedev/types/linc/v1/session_ingest_events_params.py">params</a>) -> None</code>
 - <code title="put /linc/v1/sessions/{id}/scope">client.linc.v1.sessions.<a href="./src/casedev/resources/linc/v1/sessions.py">replace_scope</a>(id, \*\*<a href="src/casedev/types/linc/v1/session_replace_scope_params.py">params</a>) -> None</code>
+- <code title="get /linc/v1/sessions/{id}/chunks">client.linc.v1.sessions.<a href="./src/casedev/resources/linc/v1/sessions.py">retrieve_chunks</a>(id, \*\*<a href="src/casedev/types/linc/v1/session_retrieve_chunks_params.py">params</a>) -> None</code>
 - <code title="get /linc/v1/sessions/{id}/events">client.linc.v1.sessions.<a href="./src/casedev/resources/linc/v1/sessions.py">retrieve_events</a>(id, \*\*<a href="src/casedev/types/linc/v1/session_retrieve_events_params.py">params</a>) -> None</code>
 - <code title="get /linc/v1/sessions/{id}/messages">client.linc.v1.sessions.<a href="./src/casedev/resources/linc/v1/sessions.py">retrieve_messages</a>(id, \*\*<a href="src/casedev/types/linc/v1/session_retrieve_messages_params.py">params</a>) -> None</code>
 - <code title="get /linc/v1/sessions/{id}/state">client.linc.v1.sessions.<a href="./src/casedev/resources/linc/v1/sessions.py">retrieve_state</a>(id) -> None</code>
+- <code title="post /linc/v1/sessions/search">client.linc.v1.sessions.<a href="./src/casedev/resources/linc/v1/sessions.py">search</a>(\*\*<a href="src/casedev/types/linc/v1/session_search_params.py">params</a>) -> None</code>
 - <code title="post /linc/v1/sessions/{id}/rpc">client.linc.v1.sessions.<a href="./src/casedev/resources/linc/v1/sessions.py">send_rpc</a>(path_id, \*\*<a href="src/casedev/types/linc/v1/session_send_rpc_params.py">params</a>) -> None</code>
 
 # Matters
