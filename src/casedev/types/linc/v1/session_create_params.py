@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Iterable, Optional
+from typing import Dict, Iterable, Optional
 from typing_extensions import Literal, Required, Annotated, TypedDict
 
 from ...._types import SequenceNotStr
@@ -49,6 +49,12 @@ class SessionCreateParams(TypedDict, total=False):
     using-document-templates skill.
     """
 
+    index_enabled: Annotated[bool, PropertyInfo(alias="indexEnabled")]
+    """
+    Opt-in flag enabling asynchronous conversation chunking and hybrid RAG indexing
+    after each agent turn completes.
+    """
+
     model: Optional[str]
 
     model_fallbacks: Annotated[SequenceNotStr[str], PropertyInfo(alias="modelFallbacks")]
@@ -57,6 +63,12 @@ class SessionCreateParams(TypedDict, total=False):
     Requires an explicit model. An empty array disables fallbacks; omission
     preserves existing runtime behavior. Linc switches within the same session,
     preserving context.
+    """
+
+    owner_key: Annotated[Optional[str], PropertyInfo(alias="ownerKey")]
+    """
+    Optional caller-defined opaque owner identifier used to scope cross-session
+    hybrid RAG search.
     """
 
     runtime_retention: Annotated[Literal["indefinite"], PropertyInfo(alias="runtimeRetention")]
@@ -101,6 +113,12 @@ class SessionCreateParams(TypedDict, total=False):
     """
     Skills API slugs to install into the runtime sandbox before the native session
     starts.
+    """
+
+    tags: Optional[Dict[str, str]]
+    """
+    Optional flat string key-value tags stored on indexed session chunks for caller
+    filtering.
     """
 
     title: str

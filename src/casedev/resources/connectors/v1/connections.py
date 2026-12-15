@@ -70,6 +70,7 @@ class ConnectionsResource(SyncAPIResource):
         *,
         provider: Literal["box", "clio", "dropbox", "gdrive", "microsoft", "sharefile", "smokeball"],
         return_url: str,
+        expected_account_email: str | Omit = omit,
         scope_tier: Literal[
             "box.readwrite",
             "box.readwrite.webhooks",
@@ -104,6 +105,11 @@ class ConnectionsResource(SyncAPIResource):
         Args:
           return_url: HTTPS URL the user is sent back to after consent.
 
+          expected_account_email: Verified member email asserted by the authenticated server, never browser input.
+              Required for subject-scoped communications. For imports, supply only when the
+              provider returns a matching email; otherwise confirm the connected account
+              before importing.
+
           scope_tier: Provider-specific OAuth permission tier. Omit to use the provider's default. Use
               microsoft.account.read to let Microsoft choose a personal or work/school
               account. Existing explicit microsoft.read and microsoft.personal.read tiers
@@ -128,6 +134,7 @@ class ConnectionsResource(SyncAPIResource):
                 {
                     "provider": provider,
                     "return_url": return_url,
+                    "expected_account_email": expected_account_email,
                     "scope_tier": scope_tier,
                 },
                 connection_create_params.ConnectionCreateParams,
@@ -749,6 +756,7 @@ class AsyncConnectionsResource(AsyncAPIResource):
         *,
         provider: Literal["box", "clio", "dropbox", "gdrive", "microsoft", "sharefile", "smokeball"],
         return_url: str,
+        expected_account_email: str | Omit = omit,
         scope_tier: Literal[
             "box.readwrite",
             "box.readwrite.webhooks",
@@ -783,6 +791,11 @@ class AsyncConnectionsResource(AsyncAPIResource):
         Args:
           return_url: HTTPS URL the user is sent back to after consent.
 
+          expected_account_email: Verified member email asserted by the authenticated server, never browser input.
+              Required for subject-scoped communications. For imports, supply only when the
+              provider returns a matching email; otherwise confirm the connected account
+              before importing.
+
           scope_tier: Provider-specific OAuth permission tier. Omit to use the provider's default. Use
               microsoft.account.read to let Microsoft choose a personal or work/school
               account. Existing explicit microsoft.read and microsoft.personal.read tiers
@@ -807,6 +820,7 @@ class AsyncConnectionsResource(AsyncAPIResource):
                 {
                     "provider": provider,
                     "return_url": return_url,
+                    "expected_account_email": expected_account_email,
                     "scope_tier": scope_tier,
                 },
                 connection_create_params.ConnectionCreateParams,

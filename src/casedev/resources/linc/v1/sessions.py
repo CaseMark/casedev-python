@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from typing import Iterable, Optional
+from typing import Dict, Union, Iterable, Optional
+from datetime import datetime
 from typing_extensions import Literal
 
 import httpx
@@ -19,14 +20,18 @@ from ...._response import (
 )
 from ...._base_client import make_request_options
 from ....types.linc.v1 import (
+    session_index_params,
     session_cancel_params,
     session_create_params,
     session_delete_params,
+    session_search_params,
     session_send_rpc_params,
     session_ingest_events_params,
     session_replace_scope_params,
+    session_retrieve_chunks_params,
     session_retrieve_events_params,
     session_retrieve_messages_params,
+    session_delete_owner_index_params,
 )
 
 __all__ = ["SessionsResource", "AsyncSessionsResource"]
@@ -63,14 +68,17 @@ class SessionsResource(SyncAPIResource):
         extensions: Optional[Iterable[session_create_params.Extension]] | Omit = omit,
         idle_timeout_ms: Optional[int] | Omit = omit,
         include_document_templates: Optional[bool] | Omit = omit,
+        index_enabled: bool | Omit = omit,
         model: Optional[str] | Omit = omit,
         model_fallbacks: SequenceNotStr[str] | Omit = omit,
+        owner_key: Optional[str] | Omit = omit,
         runtime_retention: Literal["indefinite"] | Omit = omit,
         runtime_retention_days: int | Omit = omit,
         scoped_api_key: Optional[str] | Omit = omit,
         service_tier: Literal["default", "priority"] | Omit = omit,
         skills_delivery: Literal["local", "mcp"] | Omit = omit,
         skill_slugs: Optional[SequenceNotStr[str]] | Omit = omit,
+        tags: Optional[Dict[str, str]] | Omit = omit,
         title: str | Omit = omit,
         vault_ids: Optional[SequenceNotStr[str]] | Omit = omit,
         vault_scopes: Optional[Iterable[session_create_params.VaultScope]] | Omit = omit,
@@ -110,9 +118,15 @@ class SessionsResource(SyncAPIResource):
           include_document_templates: When true, inject all active org document templates into the
               using-document-templates skill.
 
+          index_enabled: Opt-in flag enabling asynchronous conversation chunking and hybrid RAG indexing
+              after each agent turn completes.
+
           model_fallbacks: Optional ordered availability fallbacks for this session. Requires an explicit
               model. An empty array disables fallbacks; omission preserves existing runtime
               behavior. Linc switches within the same session, preserving context.
+
+          owner_key: Optional caller-defined opaque owner identifier used to scope cross-session
+              hybrid RAG search.
 
           runtime_retention: indefinite keeps the runtime and its saved state until the session (or, in
               workspace mode, its last conversation) is deleted, so a chat can resume after
@@ -140,6 +154,9 @@ class SessionsResource(SyncAPIResource):
 
           skill_slugs: Skills API slugs to install into the runtime sandbox before the native session
               starts.
+
+          tags: Optional flat string key-value tags stored on indexed session chunks for caller
+              filtering.
 
           vault_ids: Legacy explicit whole-vault scope. Mutually exclusive with vaultScopes.
 
@@ -177,14 +194,17 @@ class SessionsResource(SyncAPIResource):
                     "extensions": extensions,
                     "idle_timeout_ms": idle_timeout_ms,
                     "include_document_templates": include_document_templates,
+                    "index_enabled": index_enabled,
                     "model": model,
                     "model_fallbacks": model_fallbacks,
+                    "owner_key": owner_key,
                     "runtime_retention": runtime_retention,
                     "runtime_retention_days": runtime_retention_days,
                     "scoped_api_key": scoped_api_key,
                     "service_tier": service_tier,
                     "skills_delivery": skills_delivery,
                     "skill_slugs": skill_slugs,
+                    "tags": tags,
                     "title": title,
                     "vault_ids": vault_ids,
                     "vault_scopes": vault_scopes,
@@ -291,6 +311,130 @@ class SessionsResource(SyncAPIResource):
             cast_to=NoneType,
         )
 
+    def delete_index(
+        self,
+        id: str,
+        *,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> None:
+        """
+        Removes all indexed conversation chunks for an owned Linc session and resets its
+        indexing watermark.
+
+        Args:
+          extra_headers: Send extra headers
+
+          extra_query: Add additional query parameters to the request
+
+          extra_body: Add additional JSON properties to the request
+
+          timeout: Override the client-level default timeout for this request, in seconds
+        """
+        if not id:
+            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
+        extra_headers = {"Accept": "*/*", **(extra_headers or {})}
+        return self._delete(
+            path_template("/linc/v1/sessions/{id}/index", id=id),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
+            cast_to=NoneType,
+        )
+
+    def delete_owner_index(
+        self,
+        *,
+        owner_key: str,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> None:
+        """
+        Removes all indexed conversation chunks belonging to the caller organization and
+        ownerKey. Intended for user deletion and privacy compliance.
+
+        Args:
+          owner_key: Opaque ownerKey whose indexed chunks should be purged.
+
+          extra_headers: Send extra headers
+
+          extra_query: Add additional query parameters to the request
+
+          extra_body: Add additional JSON properties to the request
+
+          timeout: Override the client-level default timeout for this request, in seconds
+        """
+        extra_headers = {"Accept": "*/*", **(extra_headers or {})}
+        return self._delete(
+            "/linc/v1/sessions/index",
+            options=make_request_options(
+                extra_headers=extra_headers,
+                extra_query=extra_query,
+                extra_body=extra_body,
+                timeout=timeout,
+                query=maybe_transform(
+                    {"owner_key": owner_key}, session_delete_owner_index_params.SessionDeleteOwnerIndexParams
+                ),
+            ),
+            cast_to=NoneType,
+        )
+
+    def index(
+        self,
+        id: str,
+        *,
+        force_reindex: bool | Omit = omit,
+        owner_key: Optional[str] | Omit = omit,
+        sync: bool | Omit = omit,
+        tags: Optional[Dict[str, str]] | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> None:
+        """
+        Enqueues (or runs synchronously when sync=true) incremental conversation
+        chunking and embedding for an owned Linc session.
+
+        Args:
+          extra_headers: Send extra headers
+
+          extra_query: Add additional query parameters to the request
+
+          extra_body: Add additional JSON properties to the request
+
+          timeout: Override the client-level default timeout for this request, in seconds
+        """
+        if not id:
+            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
+        extra_headers = {"Accept": "*/*", **(extra_headers or {})}
+        return self._post(
+            path_template("/linc/v1/sessions/{id}/index", id=id),
+            body=maybe_transform(
+                {
+                    "force_reindex": force_reindex,
+                    "owner_key": owner_key,
+                    "sync": sync,
+                    "tags": tags,
+                },
+                session_index_params.SessionIndexParams,
+            ),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
+            cast_to=NoneType,
+        )
+
     def ingest_events(
         self,
         id: str,
@@ -376,6 +520,58 @@ class SessionsResource(SyncAPIResource):
             ),
             options=make_request_options(
                 extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
+            cast_to=NoneType,
+        )
+
+    def retrieve_chunks(
+        self,
+        id: str,
+        *,
+        end: int | Omit = omit,
+        start: int | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> None:
+        """
+        Returns full indexed conversation chunks by 0-based chunk index (maximum 10
+        chunks per call) to expand surrounding context around a session search hit.
+
+        Args:
+          end: 0-based ending chunk index (inclusive). Defaults to start. Maximum window is 10
+              chunks.
+
+          start: 0-based starting chunk index (inclusive).
+
+          extra_headers: Send extra headers
+
+          extra_query: Add additional query parameters to the request
+
+          extra_body: Add additional JSON properties to the request
+
+          timeout: Override the client-level default timeout for this request, in seconds
+        """
+        if not id:
+            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
+        extra_headers = {"Accept": "*/*", **(extra_headers or {})}
+        return self._get(
+            path_template("/linc/v1/sessions/{id}/chunks", id=id),
+            options=make_request_options(
+                extra_headers=extra_headers,
+                extra_query=extra_query,
+                extra_body=extra_body,
+                timeout=timeout,
+                query=maybe_transform(
+                    {
+                        "end": end,
+                        "start": start,
+                    },
+                    session_retrieve_chunks_params.SessionRetrieveChunksParams,
+                ),
             ),
             cast_to=NoneType,
         )
@@ -538,6 +734,79 @@ class SessionsResource(SyncAPIResource):
             cast_to=NoneType,
         )
 
+    def search(
+        self,
+        *,
+        query: str,
+        exclude_session_ids: SequenceNotStr[str] | Omit = omit,
+        max_chunks_per_session: int | Omit = omit,
+        method: Literal["hybrid", "vector", "lexical"] | Omit = omit,
+        owner_key: str | Omit = omit,
+        session_ids: SequenceNotStr[str] | Omit = omit,
+        since: Union[str, datetime] | Omit = omit,
+        tags: Dict[str, str] | Omit = omit,
+        top_k: int | Omit = omit,
+        until: Union[str, datetime] | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> None:
+        """
+        Search across indexed Linc conversation chunks using parallel semantic vector
+        search (casemark/embed-v2) and full-text lexical search (english + normalized
+        simple tokens for hard numbers, phone numbers, dates, and codes), fused via
+        Reciprocal Rank Fusion.
+
+        Args:
+          query: Search query (concepts, ideas, decisions, or hard numbers).
+
+          exclude_session_ids: Optional Linc session IDs to exclude (for example, the active session).
+
+          owner_key: Optional opaque owner scope set at session creation.
+
+          session_ids: Optional allowlist of Linc session IDs to search.
+
+          since: Optional inclusive lower bound on chunk message timestamp (ISO-8601).
+
+          tags: Optional flat key-value tag filter (JSONB containment).
+
+          until: Optional inclusive upper bound on chunk message timestamp (ISO-8601).
+
+          extra_headers: Send extra headers
+
+          extra_query: Add additional query parameters to the request
+
+          extra_body: Add additional JSON properties to the request
+
+          timeout: Override the client-level default timeout for this request, in seconds
+        """
+        extra_headers = {"Accept": "*/*", **(extra_headers or {})}
+        return self._post(
+            "/linc/v1/sessions/search",
+            body=maybe_transform(
+                {
+                    "query": query,
+                    "exclude_session_ids": exclude_session_ids,
+                    "max_chunks_per_session": max_chunks_per_session,
+                    "method": method,
+                    "owner_key": owner_key,
+                    "session_ids": session_ids,
+                    "since": since,
+                    "tags": tags,
+                    "top_k": top_k,
+                    "until": until,
+                },
+                session_search_params.SessionSearchParams,
+            ),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
+            cast_to=NoneType,
+        )
+
     def send_rpc(
         self,
         path_id: str,
@@ -620,14 +889,17 @@ class AsyncSessionsResource(AsyncAPIResource):
         extensions: Optional[Iterable[session_create_params.Extension]] | Omit = omit,
         idle_timeout_ms: Optional[int] | Omit = omit,
         include_document_templates: Optional[bool] | Omit = omit,
+        index_enabled: bool | Omit = omit,
         model: Optional[str] | Omit = omit,
         model_fallbacks: SequenceNotStr[str] | Omit = omit,
+        owner_key: Optional[str] | Omit = omit,
         runtime_retention: Literal["indefinite"] | Omit = omit,
         runtime_retention_days: int | Omit = omit,
         scoped_api_key: Optional[str] | Omit = omit,
         service_tier: Literal["default", "priority"] | Omit = omit,
         skills_delivery: Literal["local", "mcp"] | Omit = omit,
         skill_slugs: Optional[SequenceNotStr[str]] | Omit = omit,
+        tags: Optional[Dict[str, str]] | Omit = omit,
         title: str | Omit = omit,
         vault_ids: Optional[SequenceNotStr[str]] | Omit = omit,
         vault_scopes: Optional[Iterable[session_create_params.VaultScope]] | Omit = omit,
@@ -667,9 +939,15 @@ class AsyncSessionsResource(AsyncAPIResource):
           include_document_templates: When true, inject all active org document templates into the
               using-document-templates skill.
 
+          index_enabled: Opt-in flag enabling asynchronous conversation chunking and hybrid RAG indexing
+              after each agent turn completes.
+
           model_fallbacks: Optional ordered availability fallbacks for this session. Requires an explicit
               model. An empty array disables fallbacks; omission preserves existing runtime
               behavior. Linc switches within the same session, preserving context.
+
+          owner_key: Optional caller-defined opaque owner identifier used to scope cross-session
+              hybrid RAG search.
 
           runtime_retention: indefinite keeps the runtime and its saved state until the session (or, in
               workspace mode, its last conversation) is deleted, so a chat can resume after
@@ -697,6 +975,9 @@ class AsyncSessionsResource(AsyncAPIResource):
 
           skill_slugs: Skills API slugs to install into the runtime sandbox before the native session
               starts.
+
+          tags: Optional flat string key-value tags stored on indexed session chunks for caller
+              filtering.
 
           vault_ids: Legacy explicit whole-vault scope. Mutually exclusive with vaultScopes.
 
@@ -734,14 +1015,17 @@ class AsyncSessionsResource(AsyncAPIResource):
                     "extensions": extensions,
                     "idle_timeout_ms": idle_timeout_ms,
                     "include_document_templates": include_document_templates,
+                    "index_enabled": index_enabled,
                     "model": model,
                     "model_fallbacks": model_fallbacks,
+                    "owner_key": owner_key,
                     "runtime_retention": runtime_retention,
                     "runtime_retention_days": runtime_retention_days,
                     "scoped_api_key": scoped_api_key,
                     "service_tier": service_tier,
                     "skills_delivery": skills_delivery,
                     "skill_slugs": skill_slugs,
+                    "tags": tags,
                     "title": title,
                     "vault_ids": vault_ids,
                     "vault_scopes": vault_scopes,
@@ -848,6 +1132,130 @@ class AsyncSessionsResource(AsyncAPIResource):
             cast_to=NoneType,
         )
 
+    async def delete_index(
+        self,
+        id: str,
+        *,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> None:
+        """
+        Removes all indexed conversation chunks for an owned Linc session and resets its
+        indexing watermark.
+
+        Args:
+          extra_headers: Send extra headers
+
+          extra_query: Add additional query parameters to the request
+
+          extra_body: Add additional JSON properties to the request
+
+          timeout: Override the client-level default timeout for this request, in seconds
+        """
+        if not id:
+            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
+        extra_headers = {"Accept": "*/*", **(extra_headers or {})}
+        return await self._delete(
+            path_template("/linc/v1/sessions/{id}/index", id=id),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
+            cast_to=NoneType,
+        )
+
+    async def delete_owner_index(
+        self,
+        *,
+        owner_key: str,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> None:
+        """
+        Removes all indexed conversation chunks belonging to the caller organization and
+        ownerKey. Intended for user deletion and privacy compliance.
+
+        Args:
+          owner_key: Opaque ownerKey whose indexed chunks should be purged.
+
+          extra_headers: Send extra headers
+
+          extra_query: Add additional query parameters to the request
+
+          extra_body: Add additional JSON properties to the request
+
+          timeout: Override the client-level default timeout for this request, in seconds
+        """
+        extra_headers = {"Accept": "*/*", **(extra_headers or {})}
+        return await self._delete(
+            "/linc/v1/sessions/index",
+            options=make_request_options(
+                extra_headers=extra_headers,
+                extra_query=extra_query,
+                extra_body=extra_body,
+                timeout=timeout,
+                query=await async_maybe_transform(
+                    {"owner_key": owner_key}, session_delete_owner_index_params.SessionDeleteOwnerIndexParams
+                ),
+            ),
+            cast_to=NoneType,
+        )
+
+    async def index(
+        self,
+        id: str,
+        *,
+        force_reindex: bool | Omit = omit,
+        owner_key: Optional[str] | Omit = omit,
+        sync: bool | Omit = omit,
+        tags: Optional[Dict[str, str]] | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> None:
+        """
+        Enqueues (or runs synchronously when sync=true) incremental conversation
+        chunking and embedding for an owned Linc session.
+
+        Args:
+          extra_headers: Send extra headers
+
+          extra_query: Add additional query parameters to the request
+
+          extra_body: Add additional JSON properties to the request
+
+          timeout: Override the client-level default timeout for this request, in seconds
+        """
+        if not id:
+            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
+        extra_headers = {"Accept": "*/*", **(extra_headers or {})}
+        return await self._post(
+            path_template("/linc/v1/sessions/{id}/index", id=id),
+            body=await async_maybe_transform(
+                {
+                    "force_reindex": force_reindex,
+                    "owner_key": owner_key,
+                    "sync": sync,
+                    "tags": tags,
+                },
+                session_index_params.SessionIndexParams,
+            ),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
+            cast_to=NoneType,
+        )
+
     async def ingest_events(
         self,
         id: str,
@@ -935,6 +1343,58 @@ class AsyncSessionsResource(AsyncAPIResource):
             ),
             options=make_request_options(
                 extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
+            cast_to=NoneType,
+        )
+
+    async def retrieve_chunks(
+        self,
+        id: str,
+        *,
+        end: int | Omit = omit,
+        start: int | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> None:
+        """
+        Returns full indexed conversation chunks by 0-based chunk index (maximum 10
+        chunks per call) to expand surrounding context around a session search hit.
+
+        Args:
+          end: 0-based ending chunk index (inclusive). Defaults to start. Maximum window is 10
+              chunks.
+
+          start: 0-based starting chunk index (inclusive).
+
+          extra_headers: Send extra headers
+
+          extra_query: Add additional query parameters to the request
+
+          extra_body: Add additional JSON properties to the request
+
+          timeout: Override the client-level default timeout for this request, in seconds
+        """
+        if not id:
+            raise ValueError(f"Expected a non-empty value for `id` but received {id!r}")
+        extra_headers = {"Accept": "*/*", **(extra_headers or {})}
+        return await self._get(
+            path_template("/linc/v1/sessions/{id}/chunks", id=id),
+            options=make_request_options(
+                extra_headers=extra_headers,
+                extra_query=extra_query,
+                extra_body=extra_body,
+                timeout=timeout,
+                query=await async_maybe_transform(
+                    {
+                        "end": end,
+                        "start": start,
+                    },
+                    session_retrieve_chunks_params.SessionRetrieveChunksParams,
+                ),
             ),
             cast_to=NoneType,
         )
@@ -1097,6 +1557,79 @@ class AsyncSessionsResource(AsyncAPIResource):
             cast_to=NoneType,
         )
 
+    async def search(
+        self,
+        *,
+        query: str,
+        exclude_session_ids: SequenceNotStr[str] | Omit = omit,
+        max_chunks_per_session: int | Omit = omit,
+        method: Literal["hybrid", "vector", "lexical"] | Omit = omit,
+        owner_key: str | Omit = omit,
+        session_ids: SequenceNotStr[str] | Omit = omit,
+        since: Union[str, datetime] | Omit = omit,
+        tags: Dict[str, str] | Omit = omit,
+        top_k: int | Omit = omit,
+        until: Union[str, datetime] | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> None:
+        """
+        Search across indexed Linc conversation chunks using parallel semantic vector
+        search (casemark/embed-v2) and full-text lexical search (english + normalized
+        simple tokens for hard numbers, phone numbers, dates, and codes), fused via
+        Reciprocal Rank Fusion.
+
+        Args:
+          query: Search query (concepts, ideas, decisions, or hard numbers).
+
+          exclude_session_ids: Optional Linc session IDs to exclude (for example, the active session).
+
+          owner_key: Optional opaque owner scope set at session creation.
+
+          session_ids: Optional allowlist of Linc session IDs to search.
+
+          since: Optional inclusive lower bound on chunk message timestamp (ISO-8601).
+
+          tags: Optional flat key-value tag filter (JSONB containment).
+
+          until: Optional inclusive upper bound on chunk message timestamp (ISO-8601).
+
+          extra_headers: Send extra headers
+
+          extra_query: Add additional query parameters to the request
+
+          extra_body: Add additional JSON properties to the request
+
+          timeout: Override the client-level default timeout for this request, in seconds
+        """
+        extra_headers = {"Accept": "*/*", **(extra_headers or {})}
+        return await self._post(
+            "/linc/v1/sessions/search",
+            body=await async_maybe_transform(
+                {
+                    "query": query,
+                    "exclude_session_ids": exclude_session_ids,
+                    "max_chunks_per_session": max_chunks_per_session,
+                    "method": method,
+                    "owner_key": owner_key,
+                    "session_ids": session_ids,
+                    "since": since,
+                    "tags": tags,
+                    "top_k": top_k,
+                    "until": until,
+                },
+                session_search_params.SessionSearchParams,
+            ),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
+            cast_to=NoneType,
+        )
+
     async def send_rpc(
         self,
         path_id: str,
@@ -1161,11 +1694,23 @@ class SessionsResourceWithRawResponse:
         self.cancel = to_raw_response_wrapper(
             sessions.cancel,
         )
+        self.delete_index = to_raw_response_wrapper(
+            sessions.delete_index,
+        )
+        self.delete_owner_index = to_raw_response_wrapper(
+            sessions.delete_owner_index,
+        )
+        self.index = to_raw_response_wrapper(
+            sessions.index,
+        )
         self.ingest_events = to_raw_response_wrapper(
             sessions.ingest_events,
         )
         self.replace_scope = to_raw_response_wrapper(
             sessions.replace_scope,
+        )
+        self.retrieve_chunks = to_raw_response_wrapper(
+            sessions.retrieve_chunks,
         )
         self.retrieve_events = to_raw_response_wrapper(
             sessions.retrieve_events,
@@ -1175,6 +1720,9 @@ class SessionsResourceWithRawResponse:
         )
         self.retrieve_state = to_raw_response_wrapper(
             sessions.retrieve_state,
+        )
+        self.search = to_raw_response_wrapper(
+            sessions.search,
         )
         self.send_rpc = to_raw_response_wrapper(
             sessions.send_rpc,
@@ -1194,11 +1742,23 @@ class AsyncSessionsResourceWithRawResponse:
         self.cancel = async_to_raw_response_wrapper(
             sessions.cancel,
         )
+        self.delete_index = async_to_raw_response_wrapper(
+            sessions.delete_index,
+        )
+        self.delete_owner_index = async_to_raw_response_wrapper(
+            sessions.delete_owner_index,
+        )
+        self.index = async_to_raw_response_wrapper(
+            sessions.index,
+        )
         self.ingest_events = async_to_raw_response_wrapper(
             sessions.ingest_events,
         )
         self.replace_scope = async_to_raw_response_wrapper(
             sessions.replace_scope,
+        )
+        self.retrieve_chunks = async_to_raw_response_wrapper(
+            sessions.retrieve_chunks,
         )
         self.retrieve_events = async_to_raw_response_wrapper(
             sessions.retrieve_events,
@@ -1208,6 +1768,9 @@ class AsyncSessionsResourceWithRawResponse:
         )
         self.retrieve_state = async_to_raw_response_wrapper(
             sessions.retrieve_state,
+        )
+        self.search = async_to_raw_response_wrapper(
+            sessions.search,
         )
         self.send_rpc = async_to_raw_response_wrapper(
             sessions.send_rpc,
@@ -1227,11 +1790,23 @@ class SessionsResourceWithStreamingResponse:
         self.cancel = to_streamed_response_wrapper(
             sessions.cancel,
         )
+        self.delete_index = to_streamed_response_wrapper(
+            sessions.delete_index,
+        )
+        self.delete_owner_index = to_streamed_response_wrapper(
+            sessions.delete_owner_index,
+        )
+        self.index = to_streamed_response_wrapper(
+            sessions.index,
+        )
         self.ingest_events = to_streamed_response_wrapper(
             sessions.ingest_events,
         )
         self.replace_scope = to_streamed_response_wrapper(
             sessions.replace_scope,
+        )
+        self.retrieve_chunks = to_streamed_response_wrapper(
+            sessions.retrieve_chunks,
         )
         self.retrieve_events = to_streamed_response_wrapper(
             sessions.retrieve_events,
@@ -1241,6 +1816,9 @@ class SessionsResourceWithStreamingResponse:
         )
         self.retrieve_state = to_streamed_response_wrapper(
             sessions.retrieve_state,
+        )
+        self.search = to_streamed_response_wrapper(
+            sessions.search,
         )
         self.send_rpc = to_streamed_response_wrapper(
             sessions.send_rpc,
@@ -1260,11 +1838,23 @@ class AsyncSessionsResourceWithStreamingResponse:
         self.cancel = async_to_streamed_response_wrapper(
             sessions.cancel,
         )
+        self.delete_index = async_to_streamed_response_wrapper(
+            sessions.delete_index,
+        )
+        self.delete_owner_index = async_to_streamed_response_wrapper(
+            sessions.delete_owner_index,
+        )
+        self.index = async_to_streamed_response_wrapper(
+            sessions.index,
+        )
         self.ingest_events = async_to_streamed_response_wrapper(
             sessions.ingest_events,
         )
         self.replace_scope = async_to_streamed_response_wrapper(
             sessions.replace_scope,
+        )
+        self.retrieve_chunks = async_to_streamed_response_wrapper(
+            sessions.retrieve_chunks,
         )
         self.retrieve_events = async_to_streamed_response_wrapper(
             sessions.retrieve_events,
@@ -1274,6 +1864,9 @@ class AsyncSessionsResourceWithStreamingResponse:
         )
         self.retrieve_state = async_to_streamed_response_wrapper(
             sessions.retrieve_state,
+        )
+        self.search = async_to_streamed_response_wrapper(
+            sessions.search,
         )
         self.send_rpc = async_to_streamed_response_wrapper(
             sessions.send_rpc,

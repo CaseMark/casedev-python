@@ -15,6 +15,14 @@ class ConnectionCreateParams(TypedDict, total=False):
     return_url: Required[str]
     """HTTPS URL the user is sent back to after consent."""
 
+    expected_account_email: str
+    """Verified member email asserted by the authenticated server, never browser input.
+
+    Required for subject-scoped communications. For imports, supply only when the
+    provider returns a matching email; otherwise confirm the connected account
+    before importing.
+    """
+
     scope_tier: Literal[
         "box.readwrite",
         "box.readwrite.webhooks",
