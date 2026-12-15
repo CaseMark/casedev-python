@@ -39,6 +39,7 @@ class TestConnections:
         connection = client.connectors.v1.connections.create(
             provider="box",
             return_url="return_url",
+            expected_account_email="dev@stainless.com",
             scope_tier="box.readwrite",
             x_case_connector_subject="x-case-connector-subject",
         )
@@ -567,6 +568,7 @@ class TestAsyncConnections:
         connection = await async_client.connectors.v1.connections.create(
             provider="box",
             return_url="return_url",
+            expected_account_email="dev@stainless.com",
             scope_tier="box.readwrite",
             x_case_connector_subject="x-case-connector-subject",
         )
