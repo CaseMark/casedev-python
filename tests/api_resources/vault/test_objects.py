@@ -342,6 +342,7 @@ class TestObjects:
         object_ = client.vault.objects.create_presigned_url(
             object_id="objectId",
             id="id",
+            content_disposition="contentDisposition",
             content_type="contentType",
             expires_in=60,
             operation="GET",
@@ -1321,6 +1322,7 @@ class TestAsyncObjects:
         object_ = await async_client.vault.objects.create_presigned_url(
             object_id="objectId",
             id="id",
+            content_disposition="contentDisposition",
             content_type="contentType",
             expires_in=60,
             operation="GET",
