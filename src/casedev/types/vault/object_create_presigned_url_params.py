@@ -12,6 +12,13 @@ __all__ = ["ObjectCreatePresignedURLParams"]
 class ObjectCreatePresignedURLParams(TypedDict, total=False):
     id: Required[str]
 
+    content_disposition: Annotated[str, PropertyInfo(alias="contentDisposition")]
+    """Content-Disposition the S3 response carries for GET (e.g.
+
+    `attachment; filename="report.pdf"`), so browsers save the file instead of
+    opening it. GET only.
+    """
+
     content_type: Annotated[str, PropertyInfo(alias="contentType")]
     """Content type for PUT operations (optional, defaults to object's content type)"""
 
