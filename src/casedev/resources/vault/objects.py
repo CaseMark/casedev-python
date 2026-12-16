@@ -380,6 +380,7 @@ class ObjectsResource(SyncAPIResource):
         object_id: str,
         *,
         id: str,
+        content_disposition: str | Omit = omit,
         content_type: str | Omit = omit,
         expires_in: int | Omit = omit,
         operation: Literal["GET", "PUT", "DELETE", "HEAD"] | Omit = omit,
@@ -399,6 +400,10 @@ class ObjectsResource(SyncAPIResource):
         workflows.
 
         Args:
+          content_disposition: Content-Disposition the S3 response carries for GET (e.g.
+              `attachment; filename="report.pdf"`), so browsers save the file instead of
+              opening it. GET only.
+
           content_type: Content type for PUT operations (optional, defaults to object's content type)
 
           expires_in: URL expiration time in seconds (1 minute to 7 days)
@@ -428,6 +433,7 @@ class ObjectsResource(SyncAPIResource):
             path_template("/vault/{id}/objects/{object_id}/presigned-url", id=id, object_id=object_id),
             body=maybe_transform(
                 {
+                    "content_disposition": content_disposition,
                     "content_type": content_type,
                     "expires_in": expires_in,
                     "operation": operation,
@@ -1309,6 +1315,7 @@ class AsyncObjectsResource(AsyncAPIResource):
         object_id: str,
         *,
         id: str,
+        content_disposition: str | Omit = omit,
         content_type: str | Omit = omit,
         expires_in: int | Omit = omit,
         operation: Literal["GET", "PUT", "DELETE", "HEAD"] | Omit = omit,
@@ -1328,6 +1335,10 @@ class AsyncObjectsResource(AsyncAPIResource):
         workflows.
 
         Args:
+          content_disposition: Content-Disposition the S3 response carries for GET (e.g.
+              `attachment; filename="report.pdf"`), so browsers save the file instead of
+              opening it. GET only.
+
           content_type: Content type for PUT operations (optional, defaults to object's content type)
 
           expires_in: URL expiration time in seconds (1 minute to 7 days)
@@ -1357,6 +1368,7 @@ class AsyncObjectsResource(AsyncAPIResource):
             path_template("/vault/{id}/objects/{object_id}/presigned-url", id=id, object_id=object_id),
             body=await async_maybe_transform(
                 {
+                    "content_disposition": content_disposition,
                     "content_type": content_type,
                     "expires_in": expires_in,
                     "operation": operation,
