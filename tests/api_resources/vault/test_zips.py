@@ -40,6 +40,7 @@ class TestZips:
                 {
                     "object_id": "objectId",
                     "path": "path",
+                    "vault_id": "vaultId",
                 }
             ],
             filename="filename",
@@ -180,6 +181,7 @@ class TestAsyncZips:
                 {
                     "object_id": "objectId",
                     "path": "path",
+                    "vault_id": "vaultId",
                 }
             ],
             filename="filename",
