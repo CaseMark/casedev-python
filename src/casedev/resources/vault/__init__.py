@@ -1,5 +1,13 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
+from .zips import (
+    ZipsResource,
+    AsyncZipsResource,
+    ZipsResourceWithRawResponse,
+    AsyncZipsResourceWithRawResponse,
+    ZipsResourceWithStreamingResponse,
+    AsyncZipsResourceWithStreamingResponse,
+)
 from .vault import (
     VaultResource,
     AsyncVaultResource,
@@ -72,6 +80,12 @@ __all__ = [
     "AsyncAssembliesResourceWithRawResponse",
     "AssembliesResourceWithStreamingResponse",
     "AsyncAssembliesResourceWithStreamingResponse",
+    "ZipsResource",
+    "AsyncZipsResource",
+    "ZipsResourceWithRawResponse",
+    "AsyncZipsResourceWithRawResponse",
+    "ZipsResourceWithStreamingResponse",
+    "AsyncZipsResourceWithStreamingResponse",
     "FoldersResource",
     "AsyncFoldersResource",
     "FoldersResourceWithRawResponse",

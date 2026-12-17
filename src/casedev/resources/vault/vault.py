@@ -7,6 +7,14 @@ from typing_extensions import Literal
 
 import httpx
 
+from .zips import (
+    ZipsResource,
+    AsyncZipsResource,
+    ZipsResourceWithRawResponse,
+    AsyncZipsResourceWithRawResponse,
+    ZipsResourceWithStreamingResponse,
+    AsyncZipsResourceWithStreamingResponse,
+)
 from .groups import (
     GroupsResource,
     AsyncGroupsResource,
@@ -104,6 +112,11 @@ class VaultResource(SyncAPIResource):
     def assemblies(self) -> AssembliesResource:
         """Vault object management, content access, and document operations"""
         return AssembliesResource(self._client)
+
+    @cached_property
+    def zips(self) -> ZipsResource:
+        """Vault object management, content access, and document operations"""
+        return ZipsResource(self._client)
 
     @cached_property
     def folders(self) -> FoldersResource:
@@ -710,6 +723,11 @@ class AsyncVaultResource(AsyncAPIResource):
     def assemblies(self) -> AsyncAssembliesResource:
         """Vault object management, content access, and document operations"""
         return AsyncAssembliesResource(self._client)
+
+    @cached_property
+    def zips(self) -> AsyncZipsResource:
+        """Vault object management, content access, and document operations"""
+        return AsyncZipsResource(self._client)
 
     @cached_property
     def folders(self) -> AsyncFoldersResource:
@@ -1347,6 +1365,11 @@ class VaultResourceWithRawResponse:
         return AssembliesResourceWithRawResponse(self._vault.assemblies)
 
     @cached_property
+    def zips(self) -> ZipsResourceWithRawResponse:
+        """Vault object management, content access, and document operations"""
+        return ZipsResourceWithRawResponse(self._vault.zips)
+
+    @cached_property
     def folders(self) -> FoldersResourceWithRawResponse:
         """Secure document storage with semantic search"""
         return FoldersResourceWithRawResponse(self._vault.folders)
@@ -1411,6 +1434,11 @@ class AsyncVaultResourceWithRawResponse:
     def assemblies(self) -> AsyncAssembliesResourceWithRawResponse:
         """Vault object management, content access, and document operations"""
         return AsyncAssembliesResourceWithRawResponse(self._vault.assemblies)
+
+    @cached_property
+    def zips(self) -> AsyncZipsResourceWithRawResponse:
+        """Vault object management, content access, and document operations"""
+        return AsyncZipsResourceWithRawResponse(self._vault.zips)
 
     @cached_property
     def folders(self) -> AsyncFoldersResourceWithRawResponse:
@@ -1479,6 +1507,11 @@ class VaultResourceWithStreamingResponse:
         return AssembliesResourceWithStreamingResponse(self._vault.assemblies)
 
     @cached_property
+    def zips(self) -> ZipsResourceWithStreamingResponse:
+        """Vault object management, content access, and document operations"""
+        return ZipsResourceWithStreamingResponse(self._vault.zips)
+
+    @cached_property
     def folders(self) -> FoldersResourceWithStreamingResponse:
         """Secure document storage with semantic search"""
         return FoldersResourceWithStreamingResponse(self._vault.folders)
@@ -1543,6 +1576,11 @@ class AsyncVaultResourceWithStreamingResponse:
     def assemblies(self) -> AsyncAssembliesResourceWithStreamingResponse:
         """Vault object management, content access, and document operations"""
         return AsyncAssembliesResourceWithStreamingResponse(self._vault.assemblies)
+
+    @cached_property
+    def zips(self) -> AsyncZipsResourceWithStreamingResponse:
+        """Vault object management, content access, and document operations"""
+        return AsyncZipsResourceWithStreamingResponse(self._vault.zips)
 
     @cached_property
     def folders(self) -> AsyncFoldersResourceWithStreamingResponse:

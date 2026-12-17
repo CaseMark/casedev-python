@@ -675,6 +675,19 @@ Methods:
 - <code title="post /vault/{id}/assemblies">client.vault.assemblies.<a href="./src/casedev/resources/vault/assemblies.py">create</a>(id, \*\*<a href="src/casedev/types/vault/assembly_create_params.py">params</a>) -> <a href="./src/casedev/types/vault/assembly_create_response.py">AssemblyCreateResponse</a></code>
 - <code title="get /vault/{id}/assemblies/{assemblyId}">client.vault.assemblies.<a href="./src/casedev/resources/vault/assemblies.py">retrieve</a>(assembly_id, \*, id) -> <a href="./src/casedev/types/vault/assembly_retrieve_response.py">AssemblyRetrieveResponse</a></code>
 
+## Zips
+
+Types:
+
+```python
+from casedev.types.vault import ZipCreateResponse, ZipRetrieveResponse
+```
+
+Methods:
+
+- <code title="post /vault/{id}/zips">client.vault.zips.<a href="./src/casedev/resources/vault/zips.py">create</a>(id, \*\*<a href="src/casedev/types/vault/zip_create_params.py">params</a>) -> <a href="./src/casedev/types/vault/zip_create_response.py">ZipCreateResponse</a></code>
+- <code title="get /vault/{id}/zips/{zipId}">client.vault.zips.<a href="./src/casedev/resources/vault/zips.py">retrieve</a>(zip_id, \*, id) -> <a href="./src/casedev/types/vault/zip_retrieve_response.py">ZipRetrieveResponse</a></code>
+
 ## Folders
 
 Types:

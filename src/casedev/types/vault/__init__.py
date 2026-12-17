@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+from .zip_create_params import ZipCreateParams as ZipCreateParams
 from .folder_move_params import FolderMoveParams as FolderMoveParams
 from .object_list_params import ObjectListParams as ObjectListParams
 from .object_move_params import ObjectMoveParams as ObjectMoveParams
 from .group_create_params import GroupCreateParams as GroupCreateParams
 from .group_update_params import GroupUpdateParams as GroupUpdateParams
 from .object_merge_params import ObjectMergeParams as ObjectMergeParams
+from .zip_create_response import ZipCreateResponse as ZipCreateResponse
 from .folder_create_params import FolderCreateParams as FolderCreateParams
 from .folder_list_response import FolderListResponse as FolderListResponse
 from .folder_move_response import FolderMoveResponse as FolderMoveResponse
@@ -23,6 +25,7 @@ from .object_to_pdf_params import ObjectToPdfParams as ObjectToPdfParams
 from .object_update_params import ObjectUpdateParams as ObjectUpdateParams
 from .multipart_init_params import MultipartInitParams as MultipartInitParams
 from .object_merge_response import ObjectMergeResponse as ObjectMergeResponse
+from .zip_retrieve_response import ZipRetrieveResponse as ZipRetrieveResponse
 from .assembly_create_params import AssemblyCreateParams as AssemblyCreateParams
 from .folder_create_response import FolderCreateResponse as FolderCreateResponse
 from .memory_create_response import MemoryCreateResponse as MemoryCreateResponse
