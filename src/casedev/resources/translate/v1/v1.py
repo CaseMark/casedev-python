@@ -7,8 +7,16 @@ from typing_extensions import Literal
 
 import httpx
 
-from ..._files import deepcopy_with_paths
-from ..._types import (
+from .jobs import (
+    JobsResource,
+    AsyncJobsResource,
+    JobsResourceWithRawResponse,
+    AsyncJobsResourceWithRawResponse,
+    JobsResourceWithStreamingResponse,
+    AsyncJobsResourceWithStreamingResponse,
+)
+from ...._files import deepcopy_with_paths
+from ...._types import (
     Body,
     Omit,
     Query,
@@ -19,39 +27,37 @@ from ..._types import (
     omit,
     not_given,
 )
-from ..._utils import extract_files, maybe_transform, async_maybe_transform
-from ..._compat import cached_property
-from ..._resource import SyncAPIResource, AsyncAPIResource
-from ..._response import (
-    BinaryAPIResponse,
-    AsyncBinaryAPIResponse,
-    StreamedBinaryAPIResponse,
-    AsyncStreamedBinaryAPIResponse,
+from ...._utils import extract_files, maybe_transform, async_maybe_transform
+from ...._compat import cached_property
+from ...._resource import SyncAPIResource, AsyncAPIResource
+from ...._response import (
     to_raw_response_wrapper,
     to_streamed_response_wrapper,
     async_to_raw_response_wrapper,
-    to_custom_raw_response_wrapper,
     async_to_streamed_response_wrapper,
-    to_custom_streamed_response_wrapper,
-    async_to_custom_raw_response_wrapper,
-    async_to_custom_streamed_response_wrapper,
 )
-from ..._base_client import make_request_options
-from ...types.translate import (
+from ...._base_client import make_request_options
+from ....types.translate import (
     v1_detect_params,
     v1_translate_params,
     v1_list_languages_params,
     v1_translate_document_params,
 )
-from ...types.translate.v1_detect_response import V1DetectResponse
-from ...types.translate.v1_translate_response import V1TranslateResponse
-from ...types.translate.v1_list_languages_response import V1ListLanguagesResponse
+from ....types.translate.v1_detect_response import V1DetectResponse
+from ....types.translate.v1_translate_response import V1TranslateResponse
+from ....types.translate.v1_list_languages_response import V1ListLanguagesResponse
+from ....types.translate.v1_translate_document_response import V1TranslateDocumentResponse
 
 __all__ = ["V1Resource", "AsyncV1Resource"]
 
 
 class V1Resource(SyncAPIResource):
     """Language detection and translation for multilingual legal workflows"""
+
+    @cached_property
+    def jobs(self) -> JobsResource:
+        """Language detection and translation for multilingual legal workflows"""
+        return JobsResource(self._client)
 
     @cached_property
     def with_raw_response(self) -> V1ResourceWithRawResponse:
@@ -173,11 +179,13 @@ class V1Resource(SyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> V1TranslateResponse:
-        """Translate text between languages using Google Cloud Translation API.
+        """Translate text between languages with Case.dev Interpres.
 
-        Supports
-        100+ languages, automatic language detection, HTML preservation, and batch
-        translation.
+        Supports 100+
+        languages, automatic language detection, HTML preservation, and batch
+        translation. The request returns 202 with a job; poll GET
+        /translate/v1/jobs/{id} for the result, or subscribe a webhook to
+        translation.job.completed and translation.job.failed.
 
         Args:
           q: Text to translate. Can be a single string or an array for batch translation.
@@ -229,16 +237,17 @@ class V1Resource(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> BinaryAPIResponse:
-        """Translate one TXT, DOCX, or searchable PDF document.
-
-        DOCX and PDF translations
-        use Google and retain as much layout and formatting as possible. For
-        asynchronous Interpres PDF translation, use Vault object translation (POST
-        /vault/{id}/objects/{objectId}/translate).
+    ) -> V1TranslateDocumentResponse:
+        """
+        Translate one TXT, DOCX, or PDF document with Case.dev Interpres, keeping the
+        source format and as much layout as possible. Every PDF page is OCRed and billed
+        at the OCR rate. The request returns 202 with a job; poll GET
+        /translate/v1/jobs/{id} and download the translated file from GET
+        /translate/v1/jobs/{id}/download, or subscribe a webhook to
+        translation.job.completed and translation.job.failed.
 
         Args:
-          file: TXT, DOCX, or searchable PDF document (max 20MB)
+          file: TXT, DOCX, or PDF document (max 20MB)
 
           target: Target BCP-47 language code
 
@@ -252,7 +261,6 @@ class V1Resource(SyncAPIResource):
 
           timeout: Override the client-level default timeout for this request, in seconds
         """
-        extra_headers = {"Accept": "application/octet-stream", **(extra_headers or {})}
         body = deepcopy_with_paths(
             {
                 "file": file,
@@ -273,12 +281,17 @@ class V1Resource(SyncAPIResource):
             options=make_request_options(
                 extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
             ),
-            cast_to=BinaryAPIResponse,
+            cast_to=V1TranslateDocumentResponse,
         )
 
 
 class AsyncV1Resource(AsyncAPIResource):
     """Language detection and translation for multilingual legal workflows"""
+
+    @cached_property
+    def jobs(self) -> AsyncJobsResource:
+        """Language detection and translation for multilingual legal workflows"""
+        return AsyncJobsResource(self._client)
 
     @cached_property
     def with_raw_response(self) -> AsyncV1ResourceWithRawResponse:
@@ -400,11 +413,13 @@ class AsyncV1Resource(AsyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> V1TranslateResponse:
-        """Translate text between languages using Google Cloud Translation API.
+        """Translate text between languages with Case.dev Interpres.
 
-        Supports
-        100+ languages, automatic language detection, HTML preservation, and batch
-        translation.
+        Supports 100+
+        languages, automatic language detection, HTML preservation, and batch
+        translation. The request returns 202 with a job; poll GET
+        /translate/v1/jobs/{id} for the result, or subscribe a webhook to
+        translation.job.completed and translation.job.failed.
 
         Args:
           q: Text to translate. Can be a single string or an array for batch translation.
@@ -456,16 +471,17 @@ class AsyncV1Resource(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> AsyncBinaryAPIResponse:
-        """Translate one TXT, DOCX, or searchable PDF document.
-
-        DOCX and PDF translations
-        use Google and retain as much layout and formatting as possible. For
-        asynchronous Interpres PDF translation, use Vault object translation (POST
-        /vault/{id}/objects/{objectId}/translate).
+    ) -> V1TranslateDocumentResponse:
+        """
+        Translate one TXT, DOCX, or PDF document with Case.dev Interpres, keeping the
+        source format and as much layout as possible. Every PDF page is OCRed and billed
+        at the OCR rate. The request returns 202 with a job; poll GET
+        /translate/v1/jobs/{id} and download the translated file from GET
+        /translate/v1/jobs/{id}/download, or subscribe a webhook to
+        translation.job.completed and translation.job.failed.
 
         Args:
-          file: TXT, DOCX, or searchable PDF document (max 20MB)
+          file: TXT, DOCX, or PDF document (max 20MB)
 
           target: Target BCP-47 language code
 
@@ -479,7 +495,6 @@ class AsyncV1Resource(AsyncAPIResource):
 
           timeout: Override the client-level default timeout for this request, in seconds
         """
-        extra_headers = {"Accept": "application/octet-stream", **(extra_headers or {})}
         body = deepcopy_with_paths(
             {
                 "file": file,
@@ -500,7 +515,7 @@ class AsyncV1Resource(AsyncAPIResource):
             options=make_request_options(
                 extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
             ),
-            cast_to=AsyncBinaryAPIResponse,
+            cast_to=V1TranslateDocumentResponse,
         )
 
 
@@ -517,10 +532,14 @@ class V1ResourceWithRawResponse:
         self.translate = to_raw_response_wrapper(
             v1.translate,
         )
-        self.translate_document = to_custom_raw_response_wrapper(
+        self.translate_document = to_raw_response_wrapper(
             v1.translate_document,
-            BinaryAPIResponse,
         )
+
+    @cached_property
+    def jobs(self) -> JobsResourceWithRawResponse:
+        """Language detection and translation for multilingual legal workflows"""
+        return JobsResourceWithRawResponse(self._v1.jobs)
 
 
 class AsyncV1ResourceWithRawResponse:
@@ -536,10 +555,14 @@ class AsyncV1ResourceWithRawResponse:
         self.translate = async_to_raw_response_wrapper(
             v1.translate,
         )
-        self.translate_document = async_to_custom_raw_response_wrapper(
+        self.translate_document = async_to_raw_response_wrapper(
             v1.translate_document,
-            AsyncBinaryAPIResponse,
         )
+
+    @cached_property
+    def jobs(self) -> AsyncJobsResourceWithRawResponse:
+        """Language detection and translation for multilingual legal workflows"""
+        return AsyncJobsResourceWithRawResponse(self._v1.jobs)
 
 
 class V1ResourceWithStreamingResponse:
@@ -555,10 +578,14 @@ class V1ResourceWithStreamingResponse:
         self.translate = to_streamed_response_wrapper(
             v1.translate,
         )
-        self.translate_document = to_custom_streamed_response_wrapper(
+        self.translate_document = to_streamed_response_wrapper(
             v1.translate_document,
-            StreamedBinaryAPIResponse,
         )
+
+    @cached_property
+    def jobs(self) -> JobsResourceWithStreamingResponse:
+        """Language detection and translation for multilingual legal workflows"""
+        return JobsResourceWithStreamingResponse(self._v1.jobs)
 
 
 class AsyncV1ResourceWithStreamingResponse:
@@ -574,7 +601,11 @@ class AsyncV1ResourceWithStreamingResponse:
         self.translate = async_to_streamed_response_wrapper(
             v1.translate,
         )
-        self.translate_document = async_to_custom_streamed_response_wrapper(
+        self.translate_document = async_to_streamed_response_wrapper(
             v1.translate_document,
-            AsyncStreamedBinaryAPIResponse,
         )
+
+    @cached_property
+    def jobs(self) -> AsyncJobsResourceWithStreamingResponse:
+        """Language detection and translation for multilingual legal workflows"""
+        return AsyncJobsResourceWithStreamingResponse(self._v1.jobs)

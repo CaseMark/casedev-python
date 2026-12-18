@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from .v1 import (
+from .v1.v1 import (
     V1Resource,
     AsyncV1Resource,
     V1ResourceWithRawResponse,
