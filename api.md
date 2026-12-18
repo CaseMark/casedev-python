@@ -604,15 +604,33 @@ Methods:
 Types:
 
 ```python
-from casedev.types.translate import V1DetectResponse, V1ListLanguagesResponse, V1TranslateResponse
+from casedev.types.translate import (
+    V1DetectResponse,
+    V1ListLanguagesResponse,
+    V1TranslateResponse,
+    V1TranslateDocumentResponse,
+)
 ```
 
 Methods:
 
-- <code title="post /translate/v1/detect">client.translate.v1.<a href="./src/casedev/resources/translate/v1.py">detect</a>(\*\*<a href="src/casedev/types/translate/v1_detect_params.py">params</a>) -> <a href="./src/casedev/types/translate/v1_detect_response.py">V1DetectResponse</a></code>
-- <code title="get /translate/v1/languages">client.translate.v1.<a href="./src/casedev/resources/translate/v1.py">list_languages</a>(\*\*<a href="src/casedev/types/translate/v1_list_languages_params.py">params</a>) -> <a href="./src/casedev/types/translate/v1_list_languages_response.py">V1ListLanguagesResponse</a></code>
-- <code title="post /translate/v1/translate">client.translate.v1.<a href="./src/casedev/resources/translate/v1.py">translate</a>(\*\*<a href="src/casedev/types/translate/v1_translate_params.py">params</a>) -> <a href="./src/casedev/types/translate/v1_translate_response.py">V1TranslateResponse</a></code>
-- <code title="post /translate/v1/document">client.translate.v1.<a href="./src/casedev/resources/translate/v1.py">translate_document</a>(\*\*<a href="src/casedev/types/translate/v1_translate_document_params.py">params</a>) -> BinaryAPIResponse</code>
+- <code title="post /translate/v1/detect">client.translate.v1.<a href="./src/casedev/resources/translate/v1/v1.py">detect</a>(\*\*<a href="src/casedev/types/translate/v1_detect_params.py">params</a>) -> <a href="./src/casedev/types/translate/v1_detect_response.py">V1DetectResponse</a></code>
+- <code title="get /translate/v1/languages">client.translate.v1.<a href="./src/casedev/resources/translate/v1/v1.py">list_languages</a>(\*\*<a href="src/casedev/types/translate/v1_list_languages_params.py">params</a>) -> <a href="./src/casedev/types/translate/v1_list_languages_response.py">V1ListLanguagesResponse</a></code>
+- <code title="post /translate/v1/translate">client.translate.v1.<a href="./src/casedev/resources/translate/v1/v1.py">translate</a>(\*\*<a href="src/casedev/types/translate/v1_translate_params.py">params</a>) -> <a href="./src/casedev/types/translate/v1_translate_response.py">V1TranslateResponse</a></code>
+- <code title="post /translate/v1/document">client.translate.v1.<a href="./src/casedev/resources/translate/v1/v1.py">translate_document</a>(\*\*<a href="src/casedev/types/translate/v1_translate_document_params.py">params</a>) -> <a href="./src/casedev/types/translate/v1_translate_document_response.py">V1TranslateDocumentResponse</a></code>
+
+### Jobs
+
+Types:
+
+```python
+from casedev.types.translate.v1 import JobRetrieveResponse
+```
+
+Methods:
+
+- <code title="get /translate/v1/jobs/{id}">client.translate.v1.jobs.<a href="./src/casedev/resources/translate/v1/jobs.py">retrieve</a>(id) -> <a href="./src/casedev/types/translate/v1/job_retrieve_response.py">JobRetrieveResponse</a></code>
+- <code title="get /translate/v1/jobs/{id}/download">client.translate.v1.jobs.<a href="./src/casedev/resources/translate/v1/jobs.py">download</a>(id) -> BinaryAPIResponse</code>
 
 # Usage
 

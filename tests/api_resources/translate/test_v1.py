@@ -5,22 +5,15 @@ from __future__ import annotations
 import os
 from typing import Any, cast
 
-import httpx
 import pytest
-from respx import MockRouter
 
 from casedev import Casedev, AsyncCasedev
 from tests.utils import assert_matches_type
-from casedev._response import (
-    BinaryAPIResponse,
-    AsyncBinaryAPIResponse,
-    StreamedBinaryAPIResponse,
-    AsyncStreamedBinaryAPIResponse,
-)
 from casedev.types.translate import (
     V1DetectResponse,
     V1TranslateResponse,
     V1ListLanguagesResponse,
+    V1TranslateDocumentResponse,
 )
 
 base_url = os.environ.get("TEST_API_BASE_URL", "http://127.0.0.1:4010")
@@ -139,63 +132,47 @@ class TestV1:
         assert cast(Any, response.is_closed) is True
 
     @parametrize
-    @pytest.mark.respx(base_url=base_url)
-    def test_method_translate_document(self, client: Casedev, respx_mock: MockRouter) -> None:
-        respx_mock.post("/translate/v1/document").mock(return_value=httpx.Response(200, json={"foo": "bar"}))
+    def test_method_translate_document(self, client: Casedev) -> None:
         v1 = client.translate.v1.translate_document(
             file=b"Example data",
             target="es",
         )
-        assert v1.is_closed
-        assert v1.json() == {"foo": "bar"}
-        assert cast(Any, v1.is_closed) is True
-        assert isinstance(v1, BinaryAPIResponse)
+        assert_matches_type(V1TranslateDocumentResponse, v1, path=["response"])
 
     @parametrize
-    @pytest.mark.respx(base_url=base_url)
-    def test_method_translate_document_with_all_params(self, client: Casedev, respx_mock: MockRouter) -> None:
-        respx_mock.post("/translate/v1/document").mock(return_value=httpx.Response(200, json={"foo": "bar"}))
+    def test_method_translate_document_with_all_params(self, client: Casedev) -> None:
         v1 = client.translate.v1.translate_document(
             file=b"Example data",
             target="es",
             source="en",
         )
-        assert v1.is_closed
-        assert v1.json() == {"foo": "bar"}
-        assert cast(Any, v1.is_closed) is True
-        assert isinstance(v1, BinaryAPIResponse)
+        assert_matches_type(V1TranslateDocumentResponse, v1, path=["response"])
 
     @parametrize
-    @pytest.mark.respx(base_url=base_url)
-    def test_raw_response_translate_document(self, client: Casedev, respx_mock: MockRouter) -> None:
-        respx_mock.post("/translate/v1/document").mock(return_value=httpx.Response(200, json={"foo": "bar"}))
-
-        v1 = client.translate.v1.with_raw_response.translate_document(
+    def test_raw_response_translate_document(self, client: Casedev) -> None:
+        response = client.translate.v1.with_raw_response.translate_document(
             file=b"Example data",
             target="es",
         )
 
-        assert v1.is_closed is True
-        assert v1.http_request.headers.get("X-Stainless-Lang") == "python"
-        assert v1.json() == {"foo": "bar"}
-        assert isinstance(v1, BinaryAPIResponse)
+        assert response.is_closed is True
+        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+        v1 = response.parse()
+        assert_matches_type(V1TranslateDocumentResponse, v1, path=["response"])
 
     @parametrize
-    @pytest.mark.respx(base_url=base_url)
-    def test_streaming_response_translate_document(self, client: Casedev, respx_mock: MockRouter) -> None:
-        respx_mock.post("/translate/v1/document").mock(return_value=httpx.Response(200, json={"foo": "bar"}))
+    def test_streaming_response_translate_document(self, client: Casedev) -> None:
         with client.translate.v1.with_streaming_response.translate_document(
             file=b"Example data",
             target="es",
-        ) as v1:
-            assert not v1.is_closed
-            assert v1.http_request.headers.get("X-Stainless-Lang") == "python"
+        ) as response:
+            assert not response.is_closed
+            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
 
-            assert v1.json() == {"foo": "bar"}
-            assert cast(Any, v1.is_closed) is True
-            assert isinstance(v1, StreamedBinaryAPIResponse)
+            v1 = response.parse()
+            assert_matches_type(V1TranslateDocumentResponse, v1, path=["response"])
 
-        assert cast(Any, v1.is_closed) is True
+        assert cast(Any, response.is_closed) is True
 
 
 class TestAsyncV1:
@@ -313,64 +290,44 @@ class TestAsyncV1:
         assert cast(Any, response.is_closed) is True
 
     @parametrize
-    @pytest.mark.respx(base_url=base_url)
-    async def test_method_translate_document(self, async_client: AsyncCasedev, respx_mock: MockRouter) -> None:
-        respx_mock.post("/translate/v1/document").mock(return_value=httpx.Response(200, json={"foo": "bar"}))
+    async def test_method_translate_document(self, async_client: AsyncCasedev) -> None:
         v1 = await async_client.translate.v1.translate_document(
             file=b"Example data",
             target="es",
         )
-        assert v1.is_closed
-        assert await v1.json() == {"foo": "bar"}
-        assert cast(Any, v1.is_closed) is True
-        assert isinstance(v1, AsyncBinaryAPIResponse)
+        assert_matches_type(V1TranslateDocumentResponse, v1, path=["response"])
 
     @parametrize
-    @pytest.mark.respx(base_url=base_url)
-    async def test_method_translate_document_with_all_params(
-        self, async_client: AsyncCasedev, respx_mock: MockRouter
-    ) -> None:
-        respx_mock.post("/translate/v1/document").mock(return_value=httpx.Response(200, json={"foo": "bar"}))
+    async def test_method_translate_document_with_all_params(self, async_client: AsyncCasedev) -> None:
         v1 = await async_client.translate.v1.translate_document(
             file=b"Example data",
             target="es",
             source="en",
         )
-        assert v1.is_closed
-        assert await v1.json() == {"foo": "bar"}
-        assert cast(Any, v1.is_closed) is True
-        assert isinstance(v1, AsyncBinaryAPIResponse)
+        assert_matches_type(V1TranslateDocumentResponse, v1, path=["response"])
 
     @parametrize
-    @pytest.mark.respx(base_url=base_url)
-    async def test_raw_response_translate_document(self, async_client: AsyncCasedev, respx_mock: MockRouter) -> None:
-        respx_mock.post("/translate/v1/document").mock(return_value=httpx.Response(200, json={"foo": "bar"}))
-
-        v1 = await async_client.translate.v1.with_raw_response.translate_document(
+    async def test_raw_response_translate_document(self, async_client: AsyncCasedev) -> None:
+        response = await async_client.translate.v1.with_raw_response.translate_document(
             file=b"Example data",
             target="es",
         )
 
-        assert v1.is_closed is True
-        assert v1.http_request.headers.get("X-Stainless-Lang") == "python"
-        assert await v1.json() == {"foo": "bar"}
-        assert isinstance(v1, AsyncBinaryAPIResponse)
+        assert response.is_closed is True
+        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+        v1 = await response.parse()
+        assert_matches_type(V1TranslateDocumentResponse, v1, path=["response"])
 
     @parametrize
-    @pytest.mark.respx(base_url=base_url)
-    async def test_streaming_response_translate_document(
-        self, async_client: AsyncCasedev, respx_mock: MockRouter
-    ) -> None:
-        respx_mock.post("/translate/v1/document").mock(return_value=httpx.Response(200, json={"foo": "bar"}))
+    async def test_streaming_response_translate_document(self, async_client: AsyncCasedev) -> None:
         async with async_client.translate.v1.with_streaming_response.translate_document(
             file=b"Example data",
             target="es",
-        ) as v1:
-            assert not v1.is_closed
-            assert v1.http_request.headers.get("X-Stainless-Lang") == "python"
+        ) as response:
+            assert not response.is_closed
+            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
 
-            assert await v1.json() == {"foo": "bar"}
-            assert cast(Any, v1.is_closed) is True
-            assert isinstance(v1, AsyncStreamedBinaryAPIResponse)
+            v1 = await response.parse()
+            assert_matches_type(V1TranslateDocumentResponse, v1, path=["response"])
 
-        assert cast(Any, v1.is_closed) is True
+        assert cast(Any, response.is_closed) is True

@@ -11,7 +11,7 @@ __all__ = ["V1TranslateDocumentParams"]
 
 class V1TranslateDocumentParams(TypedDict, total=False):
     file: Required[FileTypes]
-    """TXT, DOCX, or searchable PDF document (max 20MB)"""
+    """TXT, DOCX, or PDF document (max 20MB)"""
 
     target: Required[str]
     """Target BCP-47 language code"""
