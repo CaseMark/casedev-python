@@ -45,6 +45,7 @@ class Item(BaseModel):
 
 class ConnectionSearchResponse(BaseModel):
     cursor: Optional[str] = None
+    """Opaque handle for the next page, valid for one hour; null on the last page."""
 
     folder_scope_recursive: Optional[bool] = None
     """False when a folder scope covers its direct children only"""
