@@ -319,6 +319,10 @@ class ConnectionsResource(SyncAPIResource):
         Args:
           container: Container id to list, or the container containing parent
 
+          cursor: The cursor from the previous page of this listing, passed back exactly as
+              received. Cursors expire after an hour; an expired or mismatched cursor returns
+              400 invalid_cursor.
+
           parent: Folder id to list
 
           query: Optional provider-supported search text
@@ -637,6 +641,10 @@ class ConnectionsResource(SyncAPIResource):
           query: Search text
 
           container: Container to search in, or the container holding parent
+
+          cursor: The cursor from the previous page of this search, passed back exactly as
+              received. Cursors expire after an hour; an expired or mismatched cursor returns
+              400 invalid_cursor.
 
           kind: What to search for: files, or folders by name
 
@@ -1005,6 +1013,10 @@ class AsyncConnectionsResource(AsyncAPIResource):
         Args:
           container: Container id to list, or the container containing parent
 
+          cursor: The cursor from the previous page of this listing, passed back exactly as
+              received. Cursors expire after an hour; an expired or mismatched cursor returns
+              400 invalid_cursor.
+
           parent: Folder id to list
 
           query: Optional provider-supported search text
@@ -1325,6 +1337,10 @@ class AsyncConnectionsResource(AsyncAPIResource):
           query: Search text
 
           container: Container to search in, or the container holding parent
+
+          cursor: The cursor from the previous page of this search, passed back exactly as
+              received. Cursors expire after an hour; an expired or mismatched cursor returns
+              400 invalid_cursor.
 
           kind: What to search for: files, or folders by name
 

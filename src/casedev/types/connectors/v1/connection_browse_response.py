@@ -44,5 +44,6 @@ class Item(BaseModel):
 
 class ConnectionBrowseResponse(BaseModel):
     cursor: Optional[str] = None
+    """Opaque handle for the next page, valid for one hour; null on the last page."""
 
     items: Optional[List[Item]] = None
