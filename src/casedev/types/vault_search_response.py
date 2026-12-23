@@ -57,7 +57,16 @@ class Chunk(BaseModel):
     """
 
     text: Optional[str] = None
-    """Preview of the chunk text (up to 500 characters)"""
+    """Passage of the chunk that best matches the query (up to 1,000 characters).
+
+    Shorter chunks are returned whole.
+    """
+
+    text_truncated: Optional[bool] = None
+    """True when the chunk holds more text than was returned.
+
+    Fetch the rest with GET /vault/:id/objects/:objectId/chunks.
+    """
 
     word_end_index: Optional[int] = None
     """Ending word index (0-based) in the OCR word list.
