@@ -57,6 +57,7 @@ class TestAssemblies:
                             "source": 0,
                             "start": 1,
                             "bates": True,
+                            "turn": 90,
                         }
                     ],
                     "bates": {
@@ -279,6 +280,7 @@ class TestAsyncAssemblies:
                             "source": 0,
                             "start": 1,
                             "bates": True,
+                            "turn": 90,
                         }
                     ],
                     "bates": {

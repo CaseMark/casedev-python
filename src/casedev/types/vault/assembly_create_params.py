@@ -98,6 +98,12 @@ class VolumePage(TypedDict, total=False):
     bates: bool
     """false leaves these pages unstamped; they use up no Bates number"""
 
+    turn: Literal[90, 180, 270]
+    """
+    Degrees clockwise to turn these pages from how a viewer shows them, instead of
+    detecting which way their text runs. Needs pageSize "letter".
+    """
+
 
 class VolumeBates(TypedDict, total=False):
     """This volume’s own Bates series, numbered from its own start.
