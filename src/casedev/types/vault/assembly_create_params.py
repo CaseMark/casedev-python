@@ -95,6 +95,13 @@ class VolumePage(TypedDict, total=False):
 
     start: Required[int]
 
+    add_turn: Annotated[Literal[90, 180, 270], PropertyInfo(alias="addTurn")]
+    """
+    Degrees clockwise to turn these pages further, from where they would otherwise
+    land on the sheet: by `turn`, the detected text direction or `orientation`.
+    Needs pageSize "letter".
+    """
+
     bates: bool
     """false leaves these pages unstamped; they use up no Bates number"""
 
